@@ -286,8 +286,8 @@ tr.tot td{font-weight:700}
 </div>
 
 <header>
-    <h1>Sổ theo dõi tiến độ công việc – UBND Phường Đông Ngạc 2026</h1>
-    <p>Dữ liệu được lấy trực tiếp từ Sổ theo dõi tiến độ công việc của UBND Phường Đông Ngạc năm 2026</p>
+    <h1 id="pageHeading">Sổ theo dõi tiến độ công việc – UBND Phường Đông Ngạc 2026</h1>
+    <p id="pageSub">Dữ liệu được lấy trực tiếp từ Sổ theo dõi tiến độ công việc của UBND Phường Đông Ngạc năm 2026</p>
 </header>
 <div class="bar">
   <label>Phòng ban <select id="dept"></select></label>
@@ -344,7 +344,7 @@ tr.tot td{font-weight:700}
 
 <section id="lk" class="hide">
   <div class="kpis" id="kpis2"></div>
-  
+
   <div class="grid">
     <div class="card">
       <h3 id="lkTrendTitle">Xu hướng tiến độ công việc theo tháng</h3>
@@ -386,14 +386,12 @@ tr.tot td{font-weight:700}
 (function(){
   const isEditable = t => t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
 
-  // Chặn chuột phải, kéo thả, bôi đen, copy/cut ngoài ô nhập liệu
   document.addEventListener("contextmenu", e => e.preventDefault());
   document.addEventListener("dragstart", e => e.preventDefault());
   document.addEventListener("selectstart", e => { if (!isEditable(e.target)) e.preventDefault(); });
   document.addEventListener("copy", e => { if (!isEditable(e.target)) e.preventDefault(); });
   document.addEventListener("cut", e => { if (!isEditable(e.target)) e.preventDefault(); });
 
-  // Chặn phím tắt xem mã nguồn / DevTools / lưu trang / sao chép
   document.addEventListener("keydown", e => {
     const k = (e.key || "").toLowerCase();
     const ctrl = e.ctrlKey || e.metaKey;
@@ -407,7 +405,6 @@ tr.tot td{font-weight:700}
     if (ctrl && (k === "c" || k === "x" || k === "a") && !isEditable(e.target)) { e.preventDefault(); return false; }
   }, true);
 
-  // Phát hiện mở DevTools (chỉ kích hoạt khi DevTools thực sự đang mở, không ảnh hưởng người dùng thường)
   setInterval(() => {
     const t0 = performance.now();
     (function(){}).constructor("debugger")();
@@ -424,11 +421,12 @@ const SHEET_ID="1RvTSYb_6jv9vCVjSKv_NrQ3eBeX0cwpVy76eZhPeqlY";
 let BAD=null;
 /* Địa chỉ Web App Apps Script (đọc đủ dữ liệu kể cả khi bật bộ lọc trên Sheet + có CacheService 5 phút) */
 const API_URL="https://script.google.com/macros/s/AKfycbx2znqxcdguovjDAg8OLYjdO7lCNXbOqFjTOq8JnCzEQPfzfr88DEDZbb1MBDQePoneqg/exec";
-const LOCAL_CACHE_KEY="dongngac_cache_v1";
+const YEAR=new Date().getFullYear(); // Năm hiện tại theo thời gian thực (chỉ tổng hợp dữ liệu của năm này)
+const LOCAL_CACHE_KEY="dongngac_report_cache_v3_"+YEAR;
 const LOCAL_CACHE_TTL=10*60*1000; // 10 phút bộ nhớ đệm trình duyệt để mở lại tức thì
 
 const TABS=[["VP HĐND-UBND","1. VP HĐND-UBND"],["Phòng Kinh tế","2. Phòng Kinh tế"],["Phòng HT-ĐT-MT","3. Phòng HT-ĐT-MT"],["Phòng VH-XH","4. Phòng VH-XH"],["Phòng Nội Vụ","5. Phòng Nội Vụ"],["Ban CHQS","6. Ban CHQS"],["CAP","7. CAP"],["Trạm Y Tế","8. Trạm Y Tế"],["Ban QL dự án","9. Ban QL dự án"],["TT VHTT&TT","10. TT VHTT&TT"]];
-const C={st:1,mo:4,wk:5,tx:6,doc:7,src:8,flow:9,lead:11,due:12};
+const C={st:1,ng:2,yr:3,mo:4,wk:5,tx:6,doc:7,src:8,flow:9,lead:11,due:12};
 const ST=[["Hoàn thành","var(--ok)"],["Hoàn thành quá hạn","var(--late)"],["Chưa hoàn thành","var(--nd)"],["Đang chờ xử lý","var(--pe)"]];
 const SRC=["Sở, ban, ngành","Thành phố","Thành uỷ","Trung ương","Đảng uỷ","Các đơn vị khác"];
 const FLOW=[["CV","Công văn"],["XLVB","Phiếu XLVB"],["TKL","Theo kết luận"],["CTCT","CT công tác"]];
@@ -442,6 +440,31 @@ const esc=s=>String(s??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt
 const slug=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/gi,"d").replace(/[^a-zA-Z0-9]+/g,"_").replace(/^_|_$/g,"");
 const getCurrentWeekOfMonth=()=>{const d=new Date();return Math.min(5,Math.ceil(d.getDate()/7))};
 
+/* Xác định năm của từng bản ghi (ưu tiên Cột D `yr` -> Ngày giao Cột C `ng` -> Hạn Cột M `due`) */
+function parseYearFromStr(s){
+  const str=String(s||"").trim();
+  if(!str)return 0;
+  let m=/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/.exec(str);
+  if(m){const y=parseInt(m[3],10);return y<100?y+2000:y}
+  m=/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/.exec(str);
+  if(m)return parseInt(m[1],10);
+  return 0;
+}
+function getRowYear(x){
+  if(!x)return 0;
+  const yrNum=parseInt(String(x.yr??"").trim(),10);
+  if(yrNum>=2000&&yrNum<=2100)return yrNum;
+  return parseYearFromStr(x.ng)||parseYearFromStr(x.due)||0;
+}
+function filterCurrentYear(rows){
+  return (rows||[]).filter(x=>getRowYear(x)===YEAR);
+}
+
+// Cập nhật tiêu đề theo năm hiện tại
+document.title=`Theo dõi công việc – UBND Phường Đông Ngạc ${YEAR}`;
+el("pageHeading").textContent=`Sổ theo dõi tiến độ công việc – UBND Phường Đông Ngạc ${YEAR}`;
+el("pageSub").textContent=`Dữ liệu được lấy trực tiếp từ Sổ theo dõi tiến độ công việc của UBND Phường Đông Ngạc năm ${YEAR}`;
+
 function updateStatus() {
     const d = el("dept").value;
     const m = el("month").value;
@@ -449,22 +472,22 @@ function updateStatus() {
     const timeStr = now.toLocaleTimeString('vi-VN') + ' ' + now.toLocaleDateString('vi-VN');
     const tabBtn = document.querySelector('.tabs button.on');
     const tabCode = tabBtn ? tabBtn.dataset.t : '';
-    
+
     let text = "";
     const deptName = d || 'Toàn phường';
-    
+
     if (tabCode === 'ov') {
-        text = `Đang xem: <b>${deptName}</b> · trong <b>tháng ${m}</b> · Cập nhật lúc: ${timeStr}`;
+        text = `Đang xem: <b>${deptName}</b> · trong <b>tháng ${m}/${YEAR}</b> · Cập nhật lúc: ${timeStr}`;
     } else if (tabCode === 'lk') {
-        text = `Đang xem: <b>${deptName}</b> · luỹ kế tới <b>tháng ${m}</b> · Cập nhật lúc: ${timeStr}`;
+        text = `Đang xem: <b>${deptName}</b> · luỹ kế tới <b>tháng ${m}/${YEAR}</b> · Cập nhật lúc: ${timeStr}`;
     } else if (tabCode === 'rp') {
         const w = el("week").value || getCurrentWeekOfMonth();
-        text = `Đang xem: Báo cáo công việc <b>Tuần ${w}</b> của UBND Phường được tự động tạo ra - Cập nhật lúc: ${timeStr}`;
+        text = `Đang xem: Báo cáo công việc <b>Tuần ${w}</b> (tháng ${m}/${YEAR}) của UBND Phường được tự động tạo ra - Cập nhật lúc: ${timeStr}`;
     } else {
         const tabName = tabBtn ? tabBtn.innerText : '';
-        text = `Đang xem: <b>${deptName}</b> · ${tabName} · Cập nhật lúc: ${timeStr}`;
+        text = `Đang xem: <b>${deptName}</b> · ${tabName} (năm ${YEAR}) · Cập nhật lúc: ${timeStr}`;
     }
-    
+
     el("statusText").innerHTML = text;
     el("statusBar").classList.remove("hide");
 }
@@ -482,7 +505,11 @@ function rowsFromCSV(dept,csv){const out=[];
  parseCSV(csv).forEach((r,i)=>{const m=/tháng\s*(\d+)/i.exec(r[C.mo]||""),st=normSt(r[C.st]);
   if(!m||st<0||!(r[C.tx]||"").trim())return;
   const w=Math.min(5,Math.max(1,+((/(\d+)/.exec(r[C.wk]||""))||[0,1])[1]));
-  out.push({r:i+1,d:dept,m:+m[1],w,st,tx:r[C.tx],doc:r[C.doc],src:normSrc(r[C.src]),fl:normFlow(r[C.flow]),lead:r[C.lead],due:r[C.due],kq:r[14],nh:r[15],ly:r[16],gc:r[17]})});
+  const yrRaw=parseInt(String(r[C.yr]||"").trim(),10);
+  const ng=String(r[C.ng]||"").trim();
+  const due=String(r[C.due]||"").trim();
+  const yrVal=(yrRaw>=2000&&yrRaw<=2100)?yrRaw:(parseYearFromStr(ng)||parseYearFromStr(due)||0);
+  out.push({r:i+1,d:dept,ng,yr:yrVal,m:+m[1],w,st,tx:r[C.tx],doc:r[C.doc],src:normSrc(r[C.src]),fl:normFlow(r[C.flow]),lead:r[C.lead],due,kq:r[14],nh:r[15],ly:r[16],gc:r[17]})});
  return out}
 
 function readLocalCache(){
@@ -508,8 +535,9 @@ async function loadLive(forceRefresh=false){
    const j=await res.json();
    BAD=j.bad||null;
    if(Array.isArray(j.rows)&&j.rows.length){
-    saveLocalCache(j.rows);
-    return{all:j.rows,fails:j.fails||[]};
+    const filtered=filterCurrentYear(j.rows);
+    saveLocalCache(filtered);
+    return{all:filtered,fails:j.fails||[]};
    }
   }catch(e){console.warn("API lỗi, chuyển sang đọc CSV:",e);}
  }
@@ -518,12 +546,12 @@ async function loadLive(forceRefresh=false){
   try{const u=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(tab)}`;
    const res=await fetch(u);if(!res.ok)throw 0;const rows=rowsFromCSV(name,await res.text());
    if(!rows.length)throw 0;all=all.concat(rows)}catch(e){fails.push(name)}}));
- return{all,fails}}
+ return{all:filterCurrentYear(all),fails}}
 
 function demo(){let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;const out=[];
  DEPTS.forEach(d=>{for(let m=1;m<=11;m++)for(let w=1;w<=(m==11?2:4);w++){const n=Math.round(2+r()*8);
   for(let i=0;i<n;i++){const x=r(),st=x<.7?0:x<.75?1:x<.85?2:3;
-   out.push({d,m,w,st,tx:"Công việc mẫu "+(i+1)+" – "+d,doc:"Số "+Math.round(r()*900)+"/UBND",src:SRC[Math.floor(r()*6)],fl:FLOW[Math.floor(r()*4)][0],lead:"",due:"30/"+m+"/2026"})}}});
+   out.push({d,yr:YEAR,m,w,st,tx:"Công việc mẫu "+(i+1)+" – "+d,doc:"Số "+Math.round(r()*900)+"/UBND",src:SRC[Math.floor(r()*6)],fl:FLOW[Math.floor(r()*4)][0],lead:"",due:"30/"+m+"/"+YEAR})}}});
  return out}
 
 function build(){DATA={};
@@ -553,7 +581,7 @@ function renderCharts(m, d) {
       trendDataTotal.push(sum(a));
       trendDataDone.push(a[0]);
   }
-  
+
   const deptNameTitle = d || 'Toàn phường';
   el("lkTrendTitle").innerText = `Xu hướng tiến độ công việc theo tháng (${deptNameTitle})`;
   el("lkTableTitle").innerText = `Tổng hợp theo tháng và luỹ kế (${deptNameTitle})`;
@@ -579,7 +607,7 @@ function renderCharts(m, d) {
       const y = ytd(m, k);
       return sum(y);
   });
-  
+
   const backgroundColors = DEPTS.map(k => (k === d) ? '#e08a00' : '#6f9bf0');
 
   if(deptChartInst) deptChartInst.destroy();
@@ -596,7 +624,7 @@ function renderCharts(m, d) {
                   borderRadius: 4
               }]
           },
-          options: { 
+          options: {
             maintainAspectRatio: false,
             indexAxis: 'y'
           }
@@ -606,7 +634,7 @@ function renderCharts(m, d) {
 
 function render(){
  const d=el("dept").value,m=+el("month").value,{o,wk}=agg(m,d),t=sum(o);
- el("kpis").innerHTML=kpi(o,"tháng "+m);
+ el("kpis").innerHTML=kpi(o,"tháng "+m+"/"+YEAR);
  const mx=Math.max(1,...wk.map(sum));
  el("chart").innerHTML=wk.map((w,i)=>`<div class="col"><div class="stack" style="height:${sum(w)/mx*130}px">${w.map((v,j)=>`<i style="height:${sum(w)?v/sum(w)*100:0}%;background:${ST[j][1]}"></i>`).join("")}</div><small>T${i+1} · ${sum(w)}</small></div>`).join("");
  el("leg").innerHTML=ST.map(x=>`<span><i style="background:${x[1]}"></i>${x[0]}</span>`).join("");
@@ -619,7 +647,7 @@ function render(){
  el("cmp").innerHTML=`<tr><th>Phòng ban</th><th>Tổng tháng</th><th>Hoàn thành</th><th>Quá hạn</th><th>Chưa HT</th><th>Chờ xử lý</th><th>% HT tháng</th><th>Luỹ kế tổng</th><th>Luỹ kế HT</th><th>% HT luỹ kế</th></tr>`+
  DEPTS.map(k=>{const a=agg(m,k).o,y=ytd(m,k),ta=sum(a),ty=sum(y);
  return`<tr${d==k?' style="background:var(--bg)"':''}><td>${k}</td><td>${ta}</td><td>${a[0]}</td><td>${a[1]}</td><td>${a[2]}</td><td>${a[3]}</td><td><span class="pb"><i style="width:${ta?a[0]/ta*100:0}%"></i></span>${pct(a[0],ta)}</td><td>${ty}</td><td>${y[0]}</td><td><span class="pb"><i style="width:${ty?y[0]/ty*100:0}%"></i></span>${pct(y[0],ty)}</td></tr>`}).join("");
- el("kpis2").innerHTML=kpi(ytd(m,d),"luỹ kế T1–T"+m);
+ el("kpis2").innerHTML=kpi(ytd(m,d),"luỹ kế T1–T"+m+"/"+YEAR);
  let c=[0,0,0,0],h=`<tr><th>Tháng</th><th>Tổng</th><th>Hoàn thành</th><th>Quá hạn</th><th>Chưa HT</th><th>Chờ xử lý</th><th>% HT</th><th>Luỹ kế tổng</th><th>Luỹ kế HT</th><th>% HT luỹ kế</th></tr>`;
  for(let i=1;i<=m;i++){const a=agg(i,d).o;c=c.map((v,j)=>v+a[j]);const ta=sum(a),tc=sum(c);
   h+=`<tr${i==m?' class="tot"':''}><td>Tháng ${i}</td><td>${ta}</td><td>${a[0]}</td><td>${a[1]}</td><td>${a[2]}</td><td>${a[3]}</td><td>${pct(a[0],ta)}</td><td>${tc}</td><td>${c[0]}</td><td>${pct(c[0],tc)}</td></tr>`}
@@ -687,7 +715,7 @@ function applyDefaultsIfFirst(){
 async function init(forceRefresh=false){
  const cached = forceRefresh ? null : readLocalCache();
  if(cached){
-   ROWS = cached;
+   ROWS = filterCurrentYear(cached);
    live = true;
    el("msg").className = "note hide";
    build();
@@ -717,7 +745,7 @@ async function init(forceRefresh=false){
  build();
  applyDefaultsIfFirst();
  render();
- 
+
  setTimeout(() => {
      el("loadingOverlay").style.display = "none";
  }, 150);
@@ -734,7 +762,7 @@ el("tabs").onclick=e=>{const t=e.target.dataset.t;if(!t)return;
  updateStatus();
 };
 
-const YEAR=2026,DAY=864e5,TODAY=new Date(new Date().setHours(0,0,0,0));
+const DAY=864e5,TODAY=new Date(new Date().setHours(0,0,0,0));
 const yr=s=>{const m=/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(s||"");return m?(+m[3]<100?+m[3]+2000:+m[3]):0};
 const pd=s=>{const m=/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(s||"");return m?new Date(Math.max(yr(s),YEAR),m[2]-1,m[1]):null};
 function calc(d,m,w){const a=ROWS.filter(x=>x.d==d&&x.m==m&&x.w<=w),o=ROWS.filter(x=>x.d==d&&x.m<m&&x.st>=2),s=[0,0,0,0];
@@ -756,7 +784,7 @@ function repW(){
  else nx.push(`Tỷ lệ hoàn thành chung đạt ${pct(T.hd,T.t)}.`);
  if(low&&low.hd<low.t)nx.push(`Đơn vị có tỷ lệ hoàn thành thấp nhất: ${low.d} (${pct(low.hd,low.t)}, còn ${low.nd} nhiệm vụ chưa hoàn thành, ${low.pe} đang xử lý).`);
  if(full.length)nx.push(`Đơn vị hoàn thành 100% nhiệm vụ: ${full.join(", ")}.`);
-  
+
   el("rpt").innerHTML=`
   <div class="hd">
     <div style="width: 42%; text-align: center;">
@@ -770,10 +798,10 @@ function repW(){
       <i style="font-size: 12.5pt; display: inline-block; margin-top: 6px;">Đông Ngạc, ngày ${TODAY.getDate()} tháng ${TODAY.getMonth()+1} năm ${TODAY.getFullYear()}</i>
     </div>
   </div>
-  
+
   <h4 style="font-size:14pt; margin: 22px 0 6px;">BÁO CÁO</h4>
   <p style="text-align:center; font-weight:bold; font-size:13.5pt; margin-top:0; margin-bottom:14px;">Tiến độ thực hiện nhiệm vụ được giao của các phòng chuyên môn, đơn vị thuộc UBND Phường tới tuần ${w}, tháng ${m}/${YEAR}</p>
-  
+
   <p style="text-indent: 28px;">Thực hiện chỉ đạo của Chủ tịch UBND Phường tại các kết luận cuộc họp và văn bản chỉ đạo của các Sở, Ban, Ngành chuyển đến UBND Phường, Văn phòng HĐND-UBND Phường báo cáo tiến độ thực hiện như sau:</p>
   <p><b>I. Kết quả thực hiện nhiệm vụ của các phòng chuyên môn, đơn vị</b></p>
   <p><b>1. Kết quả chung của toàn phường:</b></p>
@@ -782,7 +810,7 @@ function repW(){
   ${act.map((c,i)=>`<div class="dept-blk"><p>${i+1}. <b>${esc(c.d)}</b> tới tuần ${w}/tháng ${m}: ${c.n} nhiệm vụ; ${c.o} nhiệm vụ tồn đọng của các tháng trước. Tổng cộng: ${c.t} nhiệm vụ. Trong đó:</p>${L(c)}</div>`).join("")||"<p>Chưa có dữ liệu.</p>"}
   ${C.filter(c=>!c.t).length?`<p class="ind">Không phát sinh nhiệm vụ: ${C.filter(c=>!c.t).map(c=>esc(c.d)).join(", ")}.</p>`:""}
   <p><b>II. Nhận xét</b></p>${nx.map(s=>`<p class="ind">- ${s}</p>`).join("")}
-  
+
   <div class="sg">
     <div style="width:52%; font-size:11pt; font-style:italic; line-height:1.35; text-align:left;">
       <b style="font-size:12pt;">Nơi nhận:</b><br>- TT Đảng uỷ phường (để b/c);<br>- Đ/c Chủ tịch, các PCT UBND Phường;<br>- Các phòng chuyên môn, đơn vị;<br>- Lưu: VT.
