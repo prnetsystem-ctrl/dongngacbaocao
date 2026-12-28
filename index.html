@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Báo cáo tiến độ công việc – UBND Phường Đông Ngạc</title>
+<title>Theo dõi công việc – UBND Phường Đông Ngạc 2026</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
@@ -98,20 +98,19 @@ tr.tot td{font-weight:700}
 #tasks th:nth-child(8), #tasks td:nth-child(8) { width: 10%; text-align: center; } /* Trạng thái */
 #tasks td.l{text-align:left; min-width:150px; max-width:400px; width: auto;}
 
-/* Căn chỉnh bảng cân đối trong tab Cần xử lý (9 cột) - tăng rộng Lãnh đạo & Hạn, chống chèn chữ */
+/* Căn chỉnh bảng cân đối trong tab Cần xử lý (9 cột) */
 .xl-tbl { width: 100%; min-width: 1080px; table-layout: fixed; border-collapse: collapse; font-size: 13px; }
 .xl-tbl th, .xl-tbl td { padding: 8px 8px; border-bottom: 1px solid var(--bd); vertical-align: top; line-height: 1.45; white-space: normal; overflow-wrap: break-word; word-wrap: break-word; }
 .xl-tbl th { background: var(--bg); color: var(--mu); font-weight: 600; vertical-align: middle; }
 .xl-tbl th:nth-child(1), .xl-tbl td:nth-child(1) { width: 10%; text-align: left; }
-.xl-tbl th:nth-child(2), .xl-tbl td:nth-child(2) { width: 8%; text-align: center; }
+.xl-tbl th:nth-child(2), .xl-tbl td:nth-child(2) { width: 9%; text-align: center; }
 .xl-tbl th:nth-child(3), .xl-tbl td:nth-child(3) { width: 22%; text-align: left; }
 .xl-tbl th:nth-child(4), .xl-tbl td:nth-child(4) { width: 13%; text-align: left; }
-.xl-tbl th:nth-child(5), .xl-tbl td:nth-child(5) { width: 14%; text-align: left; }
+.xl-tbl th:nth-child(5), .xl-tbl td:nth-child(5) { width: 13%; text-align: left; }
 .xl-tbl th:nth-child(6), .xl-tbl td:nth-child(6) { width: 10%; text-align: center; }
 .xl-tbl th:nth-child(7), .xl-tbl td:nth-child(7) { width: 11%; text-align: left; }
 .xl-tbl th:nth-child(8), .xl-tbl td:nth-child(8) { width: 8%; text-align: left; }
 .xl-tbl th:nth-child(9), .xl-tbl td:nth-child(9) { width: 4%; text-align: center; }
-.xl-print-head { display: none; }
 
 .chart{display:flex;gap:12px;align-items:flex-end;height:170px;padding-top:8px}
 .col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
@@ -138,14 +137,10 @@ tr.tot td{font-weight:700}
 .status-bar span.dot {color:#ff9800; font-size:16px; margin-right:8px; line-height:1;}
 .chart-container { position: relative; height: 300px; width: 100%; }
 
-/* Chuẩn hoá định dạng in A4 theo Nghị định 30/2020/NĐ-CP và in bảng Cần xử lý */
+/* Chuẩn hoá định dạng in A4 theo Nghị định 30/2020/NĐ-CP cho Báo cáo tuần tự động */
 @page {
   size: A4 portrait;
   margin: 20mm 15mm 20mm 30mm;
-}
-@page xlpage {
-  size: A4 landscape;
-  margin: 12mm;
 }
 @media print {
   html, body {
@@ -165,16 +160,14 @@ tr.tot td{font-weight:700}
     min-height: 0 !important;
     position: static !important;
   }
-
-  /* Chế độ in mặc định: Báo cáo tuần tự động */
-  body:not(.print-xl) main > section:not(#rp),
-  body:not(.print-xl) #rp > .card {
+  main > section:not(#rp),
+  #rp > .card {
     display: none !important;
   }
-  body:not(.print-xl) #rp {
+  #rp {
     display: block !important;
   }
-  body:not(.print-xl) #rpt {
+  #rpt {
     display: block !important;
     position: static !important;
     border: none !important;
@@ -190,90 +183,18 @@ tr.tot td{font-weight:700}
     font-size: 13.5pt !important;
     line-height: 1.45 !important;
   }
-  body:not(.print-xl) #rpt .hd, body:not(.print-xl) #rpt .sg {
+  #rpt .hd, #rpt .sg {
     display: flex !important;
     page-break-inside: avoid;
     break-inside: avoid;
   }
-  body:not(.print-xl) #rpt .dept-blk {
+  #rpt .dept-blk {
     page-break-inside: avoid;
     break-inside: avoid;
   }
-  body:not(.print-xl) #rpt p {
+  #rpt p {
     orphans: 3;
     widows: 3;
-  }
-
-  /* Chế độ in tab Cần xử lý (A4 ngang) */
-  body.print-xl main > section:not(#xl) {
-    display: none !important;
-  }
-  body.print-xl #xl {
-    display: block !important;
-    page: xlpage;
-  }
-  body.print-xl .xl-print-head {
-    display: block !important;
-    text-align: center;
-    margin-bottom: 12px;
-    font-family: "Times New Roman", Times, serif;
-  }
-  body.print-xl .xl-print-head h2 {
-    margin: 0 0 4px;
-    font-size: 15pt;
-    text-transform: uppercase;
-  }
-  body.print-xl .xl-print-head p {
-    margin: 0;
-    font-size: 11pt;
-    font-style: italic;
-  }
-  body.print-xl #xl .card {
-    border: none !important;
-    border-radius: 0 !important;
-    padding: 0 !important;
-    margin: 0 0 14px !important;
-    background: #fff !important;
-  }
-  body.print-xl #xl .card h3 {
-    font-size: 11.5pt !important;
-    color: #000 !important;
-    margin: 8px 0 6px !important;
-    page-break-after: avoid;
-    break-after: avoid;
-  }
-  body.print-xl #xl .sc {
-    overflow: visible !important;
-  }
-  body.print-xl .chip {
-    background: #f0f2f5 !important;
-    color: #000 !important;
-    border: 1px solid #ccc;
-    font-size: 9pt;
-  }
-  body.print-xl .xl-tbl {
-    min-width: 0 !important;
-    width: 100% !important;
-    font-size: 9.5pt !important;
-    color: #000 !important;
-    border: 1px solid #888;
-  }
-  body.print-xl .xl-tbl thead {
-    display: table-header-group;
-  }
-  body.print-xl .xl-tbl tr {
-    page-break-inside: avoid;
-    break-inside: avoid;
-  }
-  body.print-xl .xl-tbl th, body.print-xl .xl-tbl td {
-    border: 1px solid #bbb !important;
-    padding: 4px 5px !important;
-    color: #000 !important;
-  }
-  body.print-xl .xl-tbl th {
-    background: #eceff4 !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
   }
 }
 </style>
@@ -286,12 +207,13 @@ tr.tot td{font-weight:700}
 </div>
 
 <header>
-    <h1 id="pageHeading">Báo cáo tiến độ thực hiện công việc – UBND Phường Đông Ngạc </h1>
-    <p id="pageSub">Dữ liệu được lấy trực tiếp từ Sổ theo dõi tiến độ công việc của UBND Phường Đông Ngạc</p>
+    <h1 id="pageHeading">Sổ theo dõi tiến độ công việc – UBND Phường Đông Ngạc 2026</h1>
+    <p id="pageSub">Dữ liệu được lấy trực tiếp từ Sổ theo dõi tiến độ công việc của UBND Phường Đông Ngạc năm 2026</p>
 </header>
 <div class="bar">
   <label>Phòng ban <select id="dept"></select></label>
   <label>Tháng <select id="month"></select></label>
+  <label>Năm <select id="year"></select></label>
   <button id="reload" title="Tải lại dữ liệu mới nhất từ Sheet">↻ Tải lại</button>
   <div class="tabs" id="tabs">
     <button data-t="ov" class="on">Tổng quan</button>
@@ -362,17 +284,23 @@ tr.tot td{font-weight:700}
 <section id="rp" class="hide">
   <div class="card" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
     <label>Tuần <select id="week"></select></label>
-    <span style="color:var(--mu);font-size:12px">Toàn phường · tháng lấy theo ô "Tháng" ở thanh trên · tuần theo cột "Tuần" trong Sổ</span>
+    <span style="color:var(--mu);font-size:12px">Toàn phường · tháng và năm lấy theo ô trên thanh menu · tuần theo cột "Tuần" trong Sổ</span>
     <button id="cp" style="margin-left:auto">Sao chép</button><button id="pr">In / Lưu PDF</button>
   </div>
   <div class="doc" id="rpt"></div>
 </section>
 
 <section id="xl" class="hide">
-  <div class="xl-print-head" id="xlPrintHead"></div>
-  <div class="card no-print" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+  <div class="card no-print" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <label>Năm
+      <select id="xlYear">
+        <option value="">Tất cả các năm</option>
+        <option value="2026">2026</option>
+        <option value="2027">2027</option>
+      </select>
+    </label>
     <span style="color:var(--mu);font-size:12px">Tổng hợp công việc chưa hoàn thành, sắp đến hạn và quá hạn cần cập nhật trạng thái</span>
-    <button id="xlPdf" class="btn-or" style="margin-left:auto" title="Xuất toàn bộ danh sách cần xử lý thành 01 file PDF">⬇ Xuất PDF</button>
+    <button id="xlExcel" class="btn-ok" style="margin-left:auto" title="Xuất toàn bộ danh sách cần xử lý ra file Excel">⬇ Xuất Excel</button>
   </div>
   <div class="card"><h3 id="xlAh"></h3><div id="xlchips"></div><div class="sc"><table id="xlA" class="xl-tbl"></table></div></div>
   <div class="card"><h3 id="xlSh"></h3><div class="sc"><table id="xlS" class="xl-tbl"></table></div></div>
@@ -419,11 +347,15 @@ tr.tot td{font-weight:700}
 
 const SHEET_ID="1RvTSYb_6jv9vCVjSKv_NrQ3eBeX0cwpVy76eZhPeqlY";
 let BAD=null;
-/* Địa chỉ Web App Apps Script (đọc đủ dữ liệu kể cả khi bật bộ lọc trên Sheet + có CacheService 5 phút) */
+/* Địa chỉ Web App Apps Script */
 const API_URL="https://script.google.com/macros/s/AKfycbx2znqxcdguovjDAg8OLYjdO7lCNXbOqFjTOq8JnCzEQPfzfr88DEDZbb1MBDQePoneqg/exec";
-const YEAR=new Date().getFullYear(); // Năm hiện tại theo thời gian thực (chỉ tổng hợp dữ liệu của năm này)
-const LOCAL_CACHE_KEY="dongngac_report_cache_v3_"+YEAR;
-const LOCAL_CACHE_TTL=10*60*1000; // 10 phút bộ nhớ đệm trình duyệt để mở lại tức thì
+const REAL_YEAR=new Date().getFullYear();
+const AVAILABLE_YEARS=[2026,2027];
+if(!AVAILABLE_YEARS.includes(REAL_YEAR)&&REAL_YEAR>2027)AVAILABLE_YEARS.push(REAL_YEAR);
+let YEAR=AVAILABLE_YEARS.includes(REAL_YEAR)?REAL_YEAR:2026;
+
+const LOCAL_CACHE_KEY="dongngac_report_cache_all_v4";
+const LOCAL_CACHE_TTL=10*60*1000; // 10 phút bộ nhớ đệm trình duyệt
 
 const TABS=[["VP HĐND-UBND","1. VP HĐND-UBND"],["Phòng Kinh tế","2. Phòng Kinh tế"],["Phòng HT-ĐT-MT","3. Phòng HT-ĐT-MT"],["Phòng VH-XH","4. Phòng VH-XH"],["Phòng Nội Vụ","5. Phòng Nội Vụ"],["Ban CHQS","6. Ban CHQS"],["CAP","7. CAP"],["Trạm Y Tế","8. Trạm Y Tế"],["Ban QL dự án","9. Ban QL dự án"],["TT VHTT&TT","10. TT VHTT&TT"]];
 const C={st:1,ng:2,yr:3,mo:4,wk:5,tx:6,doc:7,src:8,flow:9,lead:11,due:12};
@@ -431,7 +363,7 @@ const ST=[["Hoàn thành","var(--ok)"],["Hoàn thành quá hạn","var(--late)"]
 const SRC=["Sở, ban, ngành","Thành phố","Thành uỷ","Trung ương","Đảng uỷ","Các đơn vị khác"];
 const FLOW=[["CV","Công văn"],["XLVB","Phiếu XLVB"],["TKL","Theo kết luận"],["CTCT","CT công tác"]];
 const DEPTS=TABS.map(t=>t[0]);
-let ROWS=[],DATA={},live=false,initialized=false;
+let ALL_ROWS=[],ROWS=[],DATA={},live=false,initialized=false;
 
 const el=id=>document.getElementById(id);
 const sum=a=>a.reduce((x,y)=>x+y,0);
@@ -456,14 +388,16 @@ function getRowYear(x){
   if(yrNum>=2000&&yrNum<=2100)return yrNum;
   return parseYearFromStr(x.ng)||parseYearFromStr(x.due)||0;
 }
-function filterCurrentYear(rows){
-  return (rows||[]).filter(x=>getRowYear(x)===YEAR);
+function updateHeaderYear(){
+  document.title=`Theo dõi công việc – UBND Phường Đông Ngạc ${YEAR}`;
+  el("pageHeading").textContent=`Sổ theo dõi tiến độ công việc – UBND Phường Đông Ngạc ${YEAR}`;
+  el("pageSub").textContent=`Dữ liệu được lấy trực tiếp từ Sổ theo dõi tiến độ công việc của UBND Phường Đông Ngạc năm ${YEAR}`;
 }
-
-// Cập nhật tiêu đề theo năm hiện tại
-document.title=`Báo cáo tiến độ công việc – UBND Phường Đông Ngạc ${YEAR}`;
-el("pageHeading").textContent=`Báo cáo tiến độ thực hiện công việc – UBND Phường Đông Ngạc ${YEAR}`;
-el("pageSub").textContent=`Dữ liệu được lấy trực tiếp từ Sổ theo dõi tiến độ công việc của UBND Phường Đông Ngạc năm ${YEAR}`;
+function applyYearFilter(){
+  ROWS=ALL_ROWS.filter(x=>getRowYear(x)===YEAR);
+  updateHeaderYear();
+  build();
+}
 
 function updateStatus() {
     const d = el("dept").value;
@@ -483,9 +417,13 @@ function updateStatus() {
     } else if (tabCode === 'rp') {
         const w = el("week").value || getCurrentWeekOfMonth();
         text = `Đang xem: Báo cáo công việc <b>Tuần ${w}</b> (tháng ${m}/${YEAR}) của UBND Phường được tự động tạo ra - Cập nhật lúc: ${timeStr}`;
+    } else if (tabCode === 'xl') {
+        const xlY = el("xlYear").value;
+        const xlLbl = xlY ? `năm <b>${xlY}</b>` : `<b>tất cả các năm</b>`;
+        text = `Đang xem: <b>${deptName}</b> · Cần xử lý (${xlLbl}) · Cập nhật lúc: ${timeStr}`;
     } else {
         const tabName = tabBtn ? tabBtn.innerText : '';
-        text = `Đang xem: <b>${deptName}</b> · ${tabName} (năm ${YEAR}) · Cập nhật lúc: ${timeStr}`;
+        text = `Đang xem: <b>${deptName}</b> · ${tabName} (tháng ${m}/${YEAR}) · Cập nhật lúc: ${timeStr}`;
     }
 
     el("statusText").innerHTML = text;
@@ -535,9 +473,8 @@ async function loadLive(forceRefresh=false){
    const j=await res.json();
    BAD=j.bad||null;
    if(Array.isArray(j.rows)&&j.rows.length){
-    const filtered=filterCurrentYear(j.rows);
-    saveLocalCache(filtered);
-    return{all:filtered,fails:j.fails||[]};
+    saveLocalCache(j.rows);
+    return{all:j.rows,fails:j.fails||[]};
    }
   }catch(e){console.warn("API lỗi, chuyển sang đọc CSV:",e);}
  }
@@ -546,7 +483,7 @@ async function loadLive(forceRefresh=false){
   try{const u=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(tab)}`;
    const res=await fetch(u);if(!res.ok)throw 0;const rows=rowsFromCSV(name,await res.text());
    if(!rows.length)throw 0;all=all.concat(rows)}catch(e){fails.push(name)}}));
- return{all:filterCurrentYear(all),fails}}
+ return{all,fails}}
 
 function demo(){let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;const out=[];
  DEPTS.forEach(d=>{for(let m=1;m<=11;m++)for(let w=1;w<=(m==11?2:4);w++){const n=Math.round(2+r()*8);
@@ -583,8 +520,9 @@ function renderCharts(m, d) {
   }
 
   const deptNameTitle = d || 'Toàn phường';
-  el("lkTrendTitle").innerText = `Xu hướng tiến độ công việc theo tháng (${deptNameTitle})`;
-  el("lkTableTitle").innerText = `Tổng hợp theo tháng và luỹ kế (${deptNameTitle})`;
+  el("lkTrendTitle").innerText = `Xu hướng tiến độ công việc theo tháng năm ${YEAR} (${deptNameTitle})`;
+  el("lkDeptTitle").innerText = `Số lượng công việc các phòng ban năm ${YEAR} (Lũy kế)`;
+  el("lkTableTitle").innerText = `Tổng hợp theo tháng và luỹ kế năm ${YEAR} (${deptNameTitle})`;
 
   if(trendChartInst) trendChartInst.destroy();
   const ctxTrend = document.getElementById('trendChart');
@@ -680,15 +618,15 @@ function exportTasksExcel(){
  const stLabel = s === "" ? "Tat_ca_trang_thai" : ST[+s][0];
  const fileBase = `Cong_viec_${slug(d)}_T${m}_${YEAR}_${slug(stLabel)}`;
 
- const header = ["STT","Phòng ban","Tháng","Tuần","Nội dung / nhiệm vụ","Văn bản / chỉ đạo","Nguồn","Lãnh đạo","Hạn","Trạng thái","Tiến độ / kết quả","Người thực hiện"];
+ const header = ["STT","Phòng ban","Năm","Tháng","Tuần","Nội dung / nhiệm vụ","Văn bản / chỉ đạo","Nguồn","Lãnh đạo","Hạn","Trạng thái","Tiến độ / kết quả","Người thực hiện"];
  const aoa = [header, ...rs.map((x,i)=>[
-   i+1, x.d||"", "Tháng "+x.m, "Tuần "+x.w, x.tx||"", x.doc||"", x.src||"", x.lead||"", x.due||"", ST[x.st][0], x.kq||"", x.gc||""
+   i+1, x.d||"", getRowYear(x)||YEAR, "Tháng "+x.m, "Tuần "+x.w, x.tx||"", x.doc||"", x.src||"", x.lead||"", x.due||"", ST[x.st][0], x.kq||"", x.gc||""
  ])];
 
  if(typeof XLSX !== "undefined"){
    const ws = XLSX.utils.aoa_to_sheet(aoa);
    ws["!cols"] = [
-     {wch:5},{wch:18},{wch:9},{wch:8},{wch:44},{wch:28},{wch:18},{wch:18},{wch:12},{wch:20},{wch:26},{wch:18}
+     {wch:5},{wch:18},{wch:7},{wch:9},{wch:8},{wch:44},{wch:28},{wch:18},{wch:18},{wch:12},{wch:20},{wch:26},{wch:18}
    ];
    const wb = XLSX.utils.book_new();
    XLSX.utils.book_append_sheet(wb, ws, "CongViec");
@@ -707,6 +645,7 @@ function applyDefaultsIfFirst(){
  if(initialized)return;
  initialized=true;
  const currentMonth = new Date().getMonth() + 1;
+ el("year").value = String(YEAR);
  el("month").value = currentMonth;
  el("week").dataset.u = "";
  el("week").value = getCurrentWeekOfMonth();
@@ -715,18 +654,18 @@ function applyDefaultsIfFirst(){
 async function init(forceRefresh=false){
  const cached = forceRefresh ? null : readLocalCache();
  if(cached){
-   ROWS = filterCurrentYear(cached);
+   ALL_ROWS = cached;
    live = true;
    el("msg").className = "note hide";
-   build();
    applyDefaultsIfFirst();
+   applyYearFilter();
    render();
    el("loadingOverlay").style.display = "none";
    // Cập nhật ngầm dữ liệu mới từ Apps Script để luôn đồng bộ
    loadLive(false).then(({all})=>{
      if(all.length){
-       ROWS = all;
-       build();
+       ALL_ROWS = all;
+       applyYearFilter();
        render();
      }
    });
@@ -735,15 +674,15 @@ async function init(forceRefresh=false){
 
  el("loadingOverlay").style.display = "flex";
  const{all,fails}=await loadLive(forceRefresh);
- if(all.length){ROWS=all;live=true;
+ if(all.length){ALL_ROWS=all;live=true;
   el("msg").className="note hide";
  }
- else{ROWS=demo();live=false;
+ else{ALL_ROWS=demo();live=false;
   el("msg").className="note";
   el("msg").textContent="Không đọc được Google Sheet (cần chia sẻ công khai và mở trang qua http/https). Đang hiển thị DỮ LIỆU MẪU để minh hoạ.";
  }
- build();
  applyDefaultsIfFirst();
+ applyYearFilter();
  render();
 
  setTimeout(() => {
@@ -753,9 +692,22 @@ async function init(forceRefresh=false){
 
 el("dept").innerHTML='<option value="">Toàn phường (tất cả phòng)</option>'+DEPTS.map(d=>`<option>${d}</option>`).join("");
 for(let m=1;m<=12;m++)el("month").innerHTML+=`<option value="${m}">Tháng ${m}</option>`;
+el("year").innerHTML=AVAILABLE_YEARS.map(y=>`<option value="${y}">Năm ${y}</option>`).join("");
+el("year").value=String(YEAR);
 ST.forEach((x,i)=>el("st").innerHTML+=`<option value="${i}">${x[0]}</option>`);
-el("dept").onchange=render;el("st").onchange=tasks;el("q").oninput=tasks;el("reload").onclick=()=>init(true);
+
+el("dept").onchange=render;
+el("year").onchange=()=>{
+ YEAR=+el("year").value;
+ el("week").dataset.u="";
+ applyYearFilter();
+ render();
+};
+el("st").onchange=tasks;
+el("q").oninput=tasks;
+el("reload").onclick=()=>init(true);
 el("exportExcel").onclick=exportTasksExcel;
+el("xlYear").onchange=xl;
 el("tabs").onclick=e=>{const t=e.target.dataset.t;if(!t)return;
  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b==e.target));
  ["ov","tk","lk","rp","xl"].forEach(i=>el(i).classList.toggle("hide",i!=t));
@@ -763,8 +715,7 @@ el("tabs").onclick=e=>{const t=e.target.dataset.t;if(!t)return;
 };
 
 const DAY=864e5,TODAY=new Date(new Date().setHours(0,0,0,0));
-const yr=s=>{const m=/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(s||"");return m?(+m[3]<100?+m[3]+2000:+m[3]):0};
-const pd=s=>{const m=/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(s||"");return m?new Date(Math.max(yr(s),YEAR),m[2]-1,m[1]):null};
+const pd=s=>{const m=/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(s||"");if(!m)return null;const y=+m[3]<100?+m[3]+2000:+m[3];return new Date(y,+m[2]-1,+m[1])};
 function calc(d,m,w){const a=ROWS.filter(x=>x.d==d&&x.m==m&&x.w<=w),o=ROWS.filter(x=>x.d==d&&x.m<m&&x.st>=2),s=[0,0,0,0];
  a.concat(o).forEach(x=>s[x.st]++);return{n:a.length,o:o.length,t:a.length+o.length,hd:s[0]+s[1],nd:s[2],pe:s[3],nw:ROWS.filter(x=>x.d==d&&x.m==m&&x.w==w).length}}
 
@@ -772,7 +723,7 @@ function repW(){
  const m=+el("month").value,ws=el("week");
  const realMonth = new Date().getMonth() + 1;
  if(ws.dataset.u!="1"){
-   ws.value = (m === realMonth) ? getCurrentWeekOfMonth() : Math.max(1,...ROWS.filter(x=>x.m==m).map(x=>x.w));
+   ws.value = (YEAR === REAL_YEAR && m === realMonth) ? getCurrentWeekOfMonth() : Math.max(1,...ROWS.filter(x=>x.m==m).map(x=>x.w));
  }
  const w=+ws.value,C=DEPTS.map(d=>({d,...calc(d,m,w)})),T={n:0,o:0,t:0,hd:0,nd:0,pe:0,nw:0};
  C.forEach(c=>{for(const k in T)T[k]+=c[k]});
@@ -822,15 +773,23 @@ function repW(){
  updateStatus();
 }
 
+function getXlGroups(){
+ const d=el("dept").value,xlY=el("xlYear").value;
+ const R=ALL_ROWS.filter(x=>(!d||x.d==d)&&(!xlY||getRowYear(x)===+xlY));
+ const by=(a,b)=>(+pd(a.due)||1e15)-(+pd(b.due)||1e15),lim=+TODAY+7*DAY;
+ const A=R.filter(x=>x.st==2).sort(by);
+ const S=R.filter(x=>x.st==3&&pd(x.due)&&+pd(x.due)>=+TODAY&&+pd(x.due)<=lim).sort(by);
+ const Q=R.filter(x=>x.st==3&&pd(x.due)&&+pd(x.due)<+TODAY).sort(by);
+ return{A,S,Q,d,xlY};
+}
+
 function lst(rs,id,empty){const n=rs.length;rs=rs.slice(0,200);
  el(id).innerHTML=`<thead><tr><th>Phòng ban</th><th>Tháng/Tuần</th><th>Nội dung</th><th>Văn bản chỉ đạo</th><th>Lãnh đạo</th><th>Hạn</th><th>Tiến độ / kết quả</th><th>Người thực hiện</th><th>Dòng</th></tr></thead><tbody>`+
- (rs.map(x=>`<tr><td>${esc(x.d)}</td><td>T${x.m}/Tuần ${x.w}</td><td>${esc(x.tx||"(chưa nhập nội dung)")}</td><td>${esc(x.doc)}</td><td>${esc(x.lead)}</td><td>${esc(x.due)}</td><td>${esc(x.kq)}</td><td>${esc(x.gc)}</td><td>${x.r||""}</td></tr>`).join("")||`<tr><td colspan="9" style="text-align:center;color:var(--mu)">${empty}</td></tr>`)+
+ (rs.map(x=>{const ry=getRowYear(x);return`<tr><td>${esc(x.d)}</td><td>T${x.m}${ry?"/"+ry:""}<br>Tuần ${x.w}</td><td>${esc(x.tx||"(chưa nhập nội dung)")}</td><td>${esc(x.doc)}</td><td>${esc(x.lead)}</td><td>${esc(x.due)}</td><td>${esc(x.kq)}</td><td>${esc(x.gc)}</td><td>${x.r||""}</td></tr>`}).join("")||`<tr><td colspan="9" style="text-align:center;color:var(--mu)">${empty}</td></tr>`)+
  (n>200?`<tr><td colspan="9" style="text-align:center;color:var(--mu)">Hiển thị 200/${n} – hãy lọc theo phòng</td></tr>`:"")+"</tbody>"}
 
 function xl(){
- const d=el("dept").value,m=+el("month").value,R=ROWS.filter(x=>(!d||x.d==d)&&x.m<=m),by=(a,b)=>(+pd(a.due)||1e15)-(+pd(b.due)||1e15),lim=+TODAY+7*DAY;
- const A=R.filter(x=>x.st==2).sort(by),S=R.filter(x=>x.st==3&&pd(x.due)&&+pd(x.due)>=+TODAY&&+pd(x.due)<=lim).sort(by),Q=R.filter(x=>x.st==3&&pd(x.due)&&+pd(x.due)<+TODAY).sort(by);
- el("xlPrintHead").innerHTML=`<h2>UBND PHƯỜNG ĐÔNG NGẠC – DANH SÁCH CÔNG VIỆC CẦN XỬ LÝ</h2><p>Đơn vị: ${esc(d||"Toàn phường")} · Luỹ kế tới tháng ${m}/${YEAR} · Ngày xuất: ${new Date().toLocaleDateString("vi-VN")}</p>`;
+ const{A,S,Q}=getXlGroups();
  el("xlAh").textContent=`Chưa hoàn thành (quá hạn chưa giải quyết) – ${A.length} nhiệm vụ`;
  el("xlchips").innerHTML=DEPTS.map(k=>[k,A.filter(x=>x.d==k).length]).filter(c=>c[1]).map(c=>`<span class="chip">${esc(c[0])}: <b>${c[1]}</b></span>`).join("");
  el("xlSh").textContent=`Đang xử lý, đến hạn trong 7 ngày tới – ${S.length} nhiệm vụ`;
@@ -839,13 +798,55 @@ function xl(){
  updateStatus();
 }
 
+function exportXlExcel(){
+ const{A,S,Q,d,xlY}=getXlGroups();
+ const total=A.length+S.length+Q.length;
+ if(!total){ alert("Không có dữ liệu công việc cần xử lý để xuất Excel."); return; }
+
+ const deptSlug=slug(d||"Toan_phuong");
+ const yrSlug=xlY?("Nam_"+xlY):"Tat_ca_nam";
+ const fileBase=`Can_xu_ly_${deptSlug}_${yrSlug}`;
+
+ const header=["STT","Nhóm cần xử lý","Phòng ban","Năm","Tháng","Tuần","Nội dung / nhiệm vụ","Văn bản chỉ đạo","Lãnh đạo","Hạn","Tiến độ / kết quả","Người thực hiện"];
+ const rowsOut=[];
+ let stt=0;
+ const pushGrp=(arr,label)=>arr.forEach(x=>{
+   stt++;
+   rowsOut.push([
+     stt, label, x.d||"", getRowYear(x)||"", "Tháng "+x.m, "Tuần "+x.w,
+     x.tx||"", x.doc||"", x.lead||"", x.due||"", x.kq||"", x.gc||""
+   ]);
+ });
+ pushGrp(A,"Chưa hoàn thành (quá hạn chưa giải quyết)");
+ pushGrp(S,"Đang xử lý, đến hạn trong 7 ngày tới");
+ pushGrp(Q,"Đang xử lý đã quá hạn (cần cập nhật trạng thái)");
+
+ const aoa=[header,...rowsOut];
+ if(typeof XLSX !== "undefined"){
+   const ws=XLSX.utils.aoa_to_sheet(aoa);
+   ws["!cols"]=[
+     {wch:5},{wch:36},{wch:18},{wch:7},{wch:9},{wch:8},
+     {wch:44},{wch:26},{wch:18},{wch:12},{wch:26},{wch:18}
+   ];
+   const wb=XLSX.utils.book_new();
+   XLSX.utils.book_append_sheet(wb,ws,"CanXuLy");
+   XLSX.writeFile(wb,fileBase+".xlsx");
+ } else {
+   const csv="\uFEFF"+aoa.map(row=>row.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n");
+   const a=document.createElement("a");
+   a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));
+   a.download=fileBase+".csv";
+   a.click();
+   URL.revokeObjectURL(a.href);
+ }
+}
+
 for(let i=1;i<=5;i++)el("week").innerHTML+=`<option value="${i}">Tuần ${i}</option>`;
 el("week").onchange=()=>{el("week").dataset.u="1";repW()};
 el("month").onchange=()=>{el("week").dataset.u="";render()};
 el("cp").onclick=async()=>{try{await navigator.clipboard.writeText(el("rpt").innerText);el("cp").textContent="Đã sao chép ✓"}catch(e){el("cp").textContent="Không sao chép được"}setTimeout(()=>el("cp").textContent="Sao chép",1800)};
-el("pr").onclick=()=>{document.body.classList.remove("print-xl");window.print()};
-el("xlPdf").onclick=()=>{document.body.classList.add("print-xl");window.print()};
-window.addEventListener("afterprint",()=>document.body.classList.remove("print-xl"));
+el("pr").onclick=()=>{window.print()};
+el("xlExcel").onclick=exportXlExcel;
 
 init(false);
 </script>
