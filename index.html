@@ -15,9 +15,12 @@ input,textarea,select{-webkit-user-select:text;-moz-user-select:text;-ms-user-se
 header{background:#1e4fa3;color:#fff;padding:14px 20px}
 header h1{margin:0;font-size:18px}header p{margin:2px 0 0;opacity:.85;font-size:12px}
 
-/* Thanh menu được cố định (sticky) */
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--bd); position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 4px rgba(0,0,0,0.05);}
+/* Thanh menu được cố định (sticky) – giữ gọn trên 1 hàng */
+.bar{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;padding:9px 14px;background:var(--card);border-bottom:1px solid var(--bd); position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 4px rgba(0,0,0,0.05);}
+.bar label{display:inline-flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap}
 select,input,button{padding:7px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit}
+.bar select,.bar button{padding:6px 8px;font-size:13px;white-space:nowrap}
+.bar #dept{max-width:155px}
 button{cursor:pointer}
 .btn-ok{background:var(--ok);color:#fff;border-color:var(--ok);font-weight:600}
 .btn-ok:hover{filter:brightness(1.06)}
@@ -25,8 +28,10 @@ button{cursor:pointer}
 .btn-pr:hover{filter:brightness(1.08)}
 .btn-or{background:var(--late);color:#fff;border-color:var(--late);font-weight:600}
 .btn-or:hover{filter:brightness(1.06)}
-.tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap;}
+.tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:nowrap;}
+.tabs button{padding:6px 9px;font-size:13px;white-space:nowrap}
 .tabs button.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+@media (max-width:1140px){.bar{flex-wrap:wrap}.tabs{flex-wrap:wrap;margin-left:0}}
 
 /* Main Container relative để chứa Loading Overlay tuyệt đối */
 main{padding:16px 20px;max-width:1240px;margin:auto; position: relative; min-height: 60vh;}
@@ -98,19 +103,18 @@ tr.tot td{font-weight:700}
 #tasks th:nth-child(8), #tasks td:nth-child(8) { width: 10%; text-align: center; } /* Trạng thái */
 #tasks td.l{text-align:left; min-width:150px; max-width:400px; width: auto;}
 
-/* Căn chỉnh bảng cân đối trong tab Cần xử lý (9 cột) */
-.xl-tbl { width: 100%; min-width: 1080px; table-layout: fixed; border-collapse: collapse; font-size: 13px; }
+/* Căn chỉnh bảng cân đối trong tab Cần xử lý (8 cột) */
+.xl-tbl { width: 100%; min-width: 1040px; table-layout: fixed; border-collapse: collapse; font-size: 13px; }
 .xl-tbl th, .xl-tbl td { padding: 8px 8px; border-bottom: 1px solid var(--bd); vertical-align: top; line-height: 1.45; white-space: normal; overflow-wrap: break-word; word-wrap: break-word; }
 .xl-tbl th { background: var(--bg); color: var(--mu); font-weight: 600; vertical-align: middle; }
 .xl-tbl th:nth-child(1), .xl-tbl td:nth-child(1) { width: 10%; text-align: left; }
 .xl-tbl th:nth-child(2), .xl-tbl td:nth-child(2) { width: 9%; text-align: center; }
-.xl-tbl th:nth-child(3), .xl-tbl td:nth-child(3) { width: 22%; text-align: left; }
+.xl-tbl th:nth-child(3), .xl-tbl td:nth-child(3) { width: 24%; text-align: left; }
 .xl-tbl th:nth-child(4), .xl-tbl td:nth-child(4) { width: 13%; text-align: left; }
 .xl-tbl th:nth-child(5), .xl-tbl td:nth-child(5) { width: 13%; text-align: left; }
 .xl-tbl th:nth-child(6), .xl-tbl td:nth-child(6) { width: 10%; text-align: center; }
-.xl-tbl th:nth-child(7), .xl-tbl td:nth-child(7) { width: 11%; text-align: left; }
-.xl-tbl th:nth-child(8), .xl-tbl td:nth-child(8) { width: 8%; text-align: left; }
-.xl-tbl th:nth-child(9), .xl-tbl td:nth-child(9) { width: 4%; text-align: center; }
+.xl-tbl th:nth-child(7), .xl-tbl td:nth-child(7) { width: 12%; text-align: left; }
+.xl-tbl th:nth-child(8), .xl-tbl td:nth-child(8) { width: 9%; text-align: left; }
 
 .chart{display:flex;gap:12px;align-items:flex-end;height:170px;padding-top:8px}
 .col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
@@ -690,9 +694,9 @@ async function init(forceRefresh=false){
  }, 150);
 }
 
-el("dept").innerHTML='<option value="">Toàn phường (tất cả phòng)</option>'+DEPTS.map(d=>`<option>${d}</option>`).join("");
+el("dept").innerHTML='<option value="">Toàn phường</option>'+DEPTS.map(d=>`<option>${d}</option>`).join("");
 for(let m=1;m<=12;m++)el("month").innerHTML+=`<option value="${m}">Tháng ${m}</option>`;
-el("year").innerHTML=AVAILABLE_YEARS.map(y=>`<option value="${y}">Năm ${y}</option>`).join("");
+el("year").innerHTML=AVAILABLE_YEARS.map(y=>`<option value="${y}">${y}</option>`).join("");
 el("year").value=String(YEAR);
 ST.forEach((x,i)=>el("st").innerHTML+=`<option value="${i}">${x[0]}</option>`);
 
@@ -784,9 +788,9 @@ function getXlGroups(){
 }
 
 function lst(rs,id,empty){const n=rs.length;rs=rs.slice(0,200);
- el(id).innerHTML=`<thead><tr><th>Phòng ban</th><th>Tháng/Tuần</th><th>Nội dung</th><th>Văn bản chỉ đạo</th><th>Lãnh đạo</th><th>Hạn</th><th>Tiến độ / kết quả</th><th>Người thực hiện</th><th>Dòng</th></tr></thead><tbody>`+
- (rs.map(x=>{const ry=getRowYear(x);return`<tr><td>${esc(x.d)}</td><td>T${x.m}${ry?"/"+ry:""}<br>Tuần ${x.w}</td><td>${esc(x.tx||"(chưa nhập nội dung)")}</td><td>${esc(x.doc)}</td><td>${esc(x.lead)}</td><td>${esc(x.due)}</td><td>${esc(x.kq)}</td><td>${esc(x.gc)}</td><td>${x.r||""}</td></tr>`}).join("")||`<tr><td colspan="9" style="text-align:center;color:var(--mu)">${empty}</td></tr>`)+
- (n>200?`<tr><td colspan="9" style="text-align:center;color:var(--mu)">Hiển thị 200/${n} – hãy lọc theo phòng</td></tr>`:"")+"</tbody>"}
+ el(id).innerHTML=`<thead><tr><th>Phòng ban</th><th>Tháng/Tuần</th><th>Nội dung</th><th>Văn bản chỉ đạo</th><th>Lãnh đạo</th><th>Hạn</th><th>Tiến độ / kết quả</th><th>Người thực hiện</th></tr></thead><tbody>`+
+ (rs.map(x=>{const ry=getRowYear(x);return`<tr><td>${esc(x.d)}</td><td>T${x.m}${ry?"/"+ry:""}<br>Tuần ${x.w}</td><td>${esc(x.tx||"(chưa nhập nội dung)")}</td><td>${esc(x.doc)}</td><td>${esc(x.lead)}</td><td>${esc(x.due)}</td><td>${esc(x.kq)}</td><td>${esc(x.gc)}</td></tr>`}).join("")||`<tr><td colspan="8" style="text-align:center;color:var(--mu)">${empty}</td></tr>`)+
+ (n>200?`<tr><td colspan="8" style="text-align:center;color:var(--mu)">Hiển thị 200/${n} – hãy lọc theo phòng</td></tr>`:"")+"</tbody>"}
 
 function xl(){
  const{A,S,Q}=getXlGroups();
